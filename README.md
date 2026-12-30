@@ -1,4 +1,4 @@
-# Quad-Y Swing Lab · v0.5.0 Beta
+# Quad-Y Swing Lab · v0.6.0 Beta
 
 Quad-Y golf swing video analysis, **Flutter shared Android/iOS source**. This is an independent original application, not a reproduction of another golf app or its design.
 
@@ -14,6 +14,9 @@ Quad-Y golf swing video analysis, **Flutter shared Android/iOS source**. This is
 
 - v0.5 report: use saved continuous pose samples and user-applied P1/P4/P7 markers. In face-on views only, show nose (head proxy) and bilateral hip midpoint horizontal displacement as a percentage of fixed projected torso length at P1; positive values are screen-right. Maximum absolute sampled movement is withheld unless P1/P7 and adequate coverage are present. Eight measurement channels include projected lead/trail elbow and knee angles plus shoulder/hip line tilt. No simulated values or diagnostic scoring.
 - Report comparison: compatible camera-view and handedness settings plus user confirmation of comparable fixed camera placement/scale are required; align graphs with separate 0–100% P1–P4 and P4–P7 time sections. Show phase table and B−A differences, tempo, and on-demand text export. Comparison screen also has separate seek-to-P1/P4/P7 buttons for both videos; simultaneous playing is not frame-perfect synchronized. Metrics use nearby requested sample timestamps, not validated exact original frame times. No uploads.
+
+- v0.6 Quad-Y Coach: user-selected focus (head/hip 2D displacement, tempo, lead elbow at P4, lead knee at P1), relevant verified lesson links from the owner's existing Quad-Y Golf Note content catalog, and a short practice checklist. AI is used for pose estimation; lesson matching and personal goal checks use deterministic local rules, not generative analysis or medical/swing diagnosis.
+- Device-local personal goals: explicitly enter an upper movement limit or a target and tolerance for tempo/joint angle. Snapshot baseline measurement and independently selected follow-up recordings. Comparison requires the same view, handedness and user confirmation of camera position, scale, club and swing size; duplicates are rejected. The history shows user-reported practice completion, recorded values and distance from the user's own target. Goals can be deleted independently; deleting the source video does not remove stored metric snapshots. External lesson links open only on user action and do not attach swing data.
 
 No login, server streaming, cloud video upload, advertising or payments are implemented. The ML Kit bridge executes native pose inference on the device; review all SDK data handling and store disclosure requirements before release.
 
@@ -44,7 +47,7 @@ flutter build ios --debug --no-codesign
 The unsigned iOS `Runner.app` proves compilation only. For actual iPhone install, use Xcode with a signed/provisioned device build or an appropriately signed distribution (TestFlight/App Store). No signing credentials are in this repository. Real device tests are required on both platforms before release.
 
 ### GitHub Actions
-`Quad-Y mobile build` runs on changes to `main` and builds an Android debug APK artifact plus an unsigned iOS validation artifact. Download artifacts from successful runs. The workflow does not publish to Google Play or App Store.
+`Quad-Y mobile build` builds Android debug APK artifacts on changes to `main`. `Quad-Y iOS validation` is a separate workflow for unsigned iOS validation, so a new Android build does not cancel an active iOS runner. Download artifacts from successful runs. The workflow does not publish to Google Play or App Store.
 
 ### Current limits
 - Native frame extraction selects a decodable frame near the timestamp; do not interpret a selected FPS step as exact original frame seeking.

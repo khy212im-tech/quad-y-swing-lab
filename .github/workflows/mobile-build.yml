@@ -36,25 +36,3 @@ jobs:
           name: Quad-Y-Swing-Lab-Android-debug
           path: build/app/outputs/flutter-apk/app-debug.apk
           if-no-files-found: error
-  ios:
-    name: iOS unsigned build validation
-    runs-on: macos-latest
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@v4
-      - uses: subosito/flutter-action@v2
-        with:
-          flutter-version: 3.50.4
-          channel: stable
-      - run: flutter --version
-      - run: flutter config --no-enable-swift-package-manager
-      - run: python3 tools/bootstrap_platforms.py
-      - run: flutter pub get
-      - run: flutter build ios --debug --no-codesign
-      - name: Package unsigned build for validation only
-        run: ditto -c -k --sequesterRsrc --keepParent build/ios/iphoneos/Runner.app quady-ios-unsigned.zip
-      - uses: actions/upload-artifact@v4
-        with:
-          name: Quad-Y-Swing-Lab-iOS-unsigned-validation
-          path: quady-ios-unsigned.zip
-          if-no-files-found: error
