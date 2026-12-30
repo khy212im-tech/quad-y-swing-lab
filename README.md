@@ -1,4 +1,4 @@
-# Quad-Y Swing Lab · v0.4.0 Beta
+# Quad-Y Swing Lab · v0.5.0 Beta
 
 Quad-Y golf swing video analysis, **Flutter shared Android/iOS source**. This is an independent original application, not a reproduction of another golf app or its design.
 
@@ -11,6 +11,9 @@ Quad-Y golf swing video analysis, **Flutter shared Android/iOS source**. This is
 
 - Experimental sequential pose sampling: select a 1.2–8 second interval, face-on/down-the-line and handedness; analyze at requested 80 ms intervals (at most 100 samples), show progress, stop between samples, review the wrist-height chart and pose overlays. Normalized landmarks and candidate timestamps are stored locally; images are extracted on demand and never uploaded.
 - Face-on only: experimental P1/P4/P7 candidates from stable initial address, lead wrist rise/peak/return to near starting height. P7 is **not impact/contact detection**. Candidate review uses the video player; only manually selected candidates are applied, with chronological validation and explicit overwrite confirmation. Other phases remain manual.
+
+- v0.5 report: use saved continuous pose samples and user-applied P1/P4/P7 markers. In face-on views only, show nose (head proxy) and bilateral hip midpoint horizontal displacement as a percentage of fixed projected torso length at P1; positive values are screen-right. Maximum absolute sampled movement is withheld unless P1/P7 and adequate coverage are present. Eight measurement channels include projected lead/trail elbow and knee angles plus shoulder/hip line tilt. No simulated values or diagnostic scoring.
+- Report comparison: compatible camera-view and handedness settings plus user confirmation of comparable fixed camera placement/scale are required; align graphs with separate 0–100% P1–P4 and P4–P7 time sections. Show phase table and B−A differences, tempo, and on-demand text export. Comparison screen also has separate seek-to-P1/P4/P7 buttons for both videos; simultaneous playing is not frame-perfect synchronized. Metrics use nearby requested sample timestamps, not validated exact original frame times. No uploads.
 
 No login, server streaming, cloud video upload, advertising or payments are implemented. The ML Kit bridge executes native pose inference on the device; review all SDK data handling and store disclosure requirements before release.
 
@@ -47,7 +50,7 @@ The unsigned iOS `Runner.app` proves compilation only. For actual iPhone install
 - Native frame extraction selects a decodable frame near the timestamp; do not interpret a selected FPS step as exact original frame seeking.
 - Pose detection uses a beta ML Kit bridge, which can fail due to occlusion, fast motion, camera framing, device configuration or codec. It is not golf-specific tracking, and no inference accuracy is asserted yet.
 - P1/P4/P7 candidates require manual confirmation; tempo is computed only when applied marks are chronological. The tempo is not an independently validated measurement.
-- Manual guides are saved by video, not tracked separately for every frame.
+- Manual guides are saved by video, not tracked separately for every frame. v0.5 movement measures are image-plane proxies, not centimeters, 3D rotations, actual sway diagnosis, or mass/weight distribution. Camera motion and perspective can invalidate comparisons; missing points and low coverage are withheld. Applied phase marks remain user-reviewed estimates. Synthetic geometry and report UI tests are not actual swing accuracy validation.
 - Default native launcher art is a temporary development placeholder; a brand icon, privacy policy, signing setup and app-store metadata remain release work.
 - In-app camera UI, exact frame tracking, automatic detection of all eight events, 3D coaching and club/ball contact tracking remain future development. The experimental sequence heuristics have synthetic tests only and require real-video and real-device evaluation; requested times are approximate decoder seeks, not validated frame timestamps. Processing time and portrait/landscape alignment need device testing.
 
