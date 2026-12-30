@@ -1,4 +1,4 @@
-# Quad-Y Swing Lab · v0.6.0 Beta
+# Quad-Y Swing Lab · v0.7.0 Beta
 
 Quad-Y golf swing video analysis, **Flutter shared Android/iOS source**. This is an independent original application, not a reproduction of another golf app or its design.
 
@@ -17,6 +17,9 @@ Quad-Y golf swing video analysis, **Flutter shared Android/iOS source**. This is
 
 - v0.6 Quad-Y Coach: user-selected focus (head/hip 2D displacement, tempo, lead elbow at P4, lead knee at P1), relevant verified lesson links from the owner's existing Quad-Y Golf Note content catalog, and a short practice checklist. AI is used for pose estimation; lesson matching and personal goal checks use deterministic local rules, not generative analysis or medical/swing diagnosis.
 - Device-local personal goals: explicitly enter an upper movement limit or a target and tolerance for tempo/joint angle. Snapshot baseline measurement and independently selected follow-up recordings. Comparison requires the same view, handedness and user confirmation of camera position, scale, club and swing size; duplicates are rejected. The history shows user-reported practice completion, recorded values and distance from the user's own target. Goals can be deleted independently; deleting the source video does not remove stored metric snapshots. External lesson links open only on user action and do not attach swing data.
+
+- v0.7 experimental club/ball tracer: open a saved swing and select a requested image time, then tap the visible club head or ball. Pinch-zoom for precise manual positions. Independent cyan club and yellow ball tracks, manual vs automatic-candidate markers, explicit missing points, nearby time-connected trails and review playback. No changes to source footage or existing analyses.
+- Optional local forward RGB-template matching uses a manually confirmed seed, 33/50/100 ms requested sampling, 0.5–2 seconds (up to 60 candidates/run), adjustable 3–24 pixel template radius and bounded local search. It stops on ambiguous or poor matches, frame failures, search boundaries, existing future records or cancellation. Candidates are unverified and can be confirmed, corrected or excluded. Each target has a 600-point limit. No actual ball detection, exact frame timing or inferred flight beyond the visible region. Original frame extraction is limited to 1280 px and may repeat frames. Review in extracted-image editor; playback overlays are hidden for an aspect mismatch, but rotations/mirroring still require device validation. The 2D trail is not calibrated distance, club/ball speed, launch angle, spin or 3D trajectory. Synthetic pixel matching tests are not real-world validation.
 
 No login, server streaming, cloud video upload, advertising or payments are implemented. The ML Kit bridge executes native pose inference on the device; review all SDK data handling and store disclosure requirements before release.
 
@@ -55,7 +58,7 @@ The unsigned iOS `Runner.app` proves compilation only. For actual iPhone install
 - P1/P4/P7 candidates require manual confirmation; tempo is computed only when applied marks are chronological. The tempo is not an independently validated measurement.
 - Manual guides are saved by video, not tracked separately for every frame. v0.5 movement measures are image-plane proxies, not centimeters, 3D rotations, actual sway diagnosis, or mass/weight distribution. Camera motion and perspective can invalidate comparisons; missing points and low coverage are withheld. Applied phase marks remain user-reviewed estimates. Synthetic geometry and report UI tests are not actual swing accuracy validation.
 - Default native launcher art is a temporary development placeholder; a brand icon, privacy policy, signing setup and app-store metadata remain release work.
-- In-app camera UI, exact frame tracking, automatic detection of all eight events, 3D coaching and club/ball contact tracking remain future development. The experimental sequence heuristics have synthetic tests only and require real-video and real-device evaluation; requested times are approximate decoder seeks, not validated frame timestamps. Processing time and portrait/landscape alignment need device testing.
+- In-app camera UI, exact frame tracking, automatic detection of all eight events, 3D coaching, trained club/ball detection and contact-event tracking remain future development. The experimental sequence heuristics have synthetic tests only and require real-video and real-device evaluation; requested times are approximate decoder seeks, not validated frame timestamps. Processing time and portrait/landscape alignment need device testing.
 
 Official links: Flutter deployment: https://docs.flutter.dev/deployment; package compatibility: https://pub.dev/packages/google_mlkit_pose_detection/versions/0.14.0.
 

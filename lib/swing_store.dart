@@ -11,9 +11,10 @@ class SwingRecord {
   final Map<String,int> phases;
   final Map<String,dynamic> guides;
   final Map<String,dynamic> sequence;
-  SwingRecord({required this.id,required this.name,required this.filename,required this.createdMs,required this.durationMs,Map<String,int>? phases,Map<String,dynamic>? guides,Map<String,dynamic>? sequence}):phases=phases??{},guides=guides??{},sequence=sequence??{};
-  factory SwingRecord.fromJson(Map<String,dynamic> j)=>SwingRecord(id:j['id'] as String,name:j['name'] as String,filename:j['filename'] as String,createdMs:j['createdMs'] as int,durationMs:j['durationMs'] as int,phases:Map<String,int>.from(j['phases']??{}),guides:Map<String,dynamic>.from(j['guides']??{}),sequence:Map<String,dynamic>.from(j['sequence']??{}));
-  Map<String,dynamic> toJson()=>{'id':id,'name':name,'filename':filename,'createdMs':createdMs,'durationMs':durationMs,'phases':phases,'guides':guides,'sequence':sequence};
+  final Map<String,dynamic> trace;
+  SwingRecord({required this.id,required this.name,required this.filename,required this.createdMs,required this.durationMs,Map<String,int>? phases,Map<String,dynamic>? guides,Map<String,dynamic>? sequence,Map<String,dynamic>? trace}):phases=phases??{},guides=guides??{},sequence=sequence??{},trace=trace??{};
+  factory SwingRecord.fromJson(Map<String,dynamic> j)=>SwingRecord(id:j['id'] as String,name:j['name'] as String,filename:j['filename'] as String,createdMs:j['createdMs'] as int,durationMs:j['durationMs'] as int,phases:Map<String,int>.from(j['phases']??{}),guides:Map<String,dynamic>.from(j['guides']??{}),sequence:Map<String,dynamic>.from(j['sequence']??{}),trace:Map<String,dynamic>.from(j['trace']??{}));
+  Map<String,dynamic> toJson()=>{'id':id,'name':name,'filename':filename,'createdMs':createdMs,'durationMs':durationMs,'phases':phases,'guides':guides,'sequence':sequence,'trace':trace};
 }
 
 class SwingStore {
