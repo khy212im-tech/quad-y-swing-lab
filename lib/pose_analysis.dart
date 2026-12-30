@@ -19,21 +19,25 @@ class PoseFrame {
   double? angle(PoseLandmarkType a,PoseLandmarkType b,PoseLandmarkType c){final p=landmark(a),q=landmark(b),r=landmark(c);if(p==null||q==null||r==null)return null;return interiorAngle(p.x,p.y,q.x,q.y,r.x,r.y);}
   double? tilt(PoseLandmarkType a,PoseLandmarkType b){final p=landmark(a),q=landmark(b);if(p==null||q==null)return null;return lineTilt(p.x,p.y,q.x,q.y);}
 }
-Future<PoseFrame> analyzePose(File video,int timeMs) async {
+Future<Uint8List> extractFrameJpeg(File video,int timeMs) async {
   final bytes=await const MethodChannel('quad_y/swing_frame').invokeMethod<Uint8List>('extractFrame',{'path':video.path,'timeMs':timeMs});
   if(bytes==null||bytes.isEmpty)throw StateError('선택한 프레임을 추출하지 못했습니다.');
+  return bytes;
+}
+Future<PoseFrame> analyzePose(File video,int timeMs,{PoseDetector? sharedDetector}) async {
+  final bytes=await extractFrameJpeg(video,timeMs);
   final folder=await getTemporaryDirectory();
   final file=File('${folder.path}/pose_${DateTime.now().microsecondsSinceEpoch}.jpg');
-  final detector=PoseDetector(options:PoseDetectorOptions(mode:PoseDetectionMode.single,model:PoseDetectionModel.base));
+  final detector=sharedDetector??PoseDetector(options:PoseDetectorOptions(mode:PoseDetectionMode.single,model:PoseDetectionModel.base));
   try{
     await file.writeAsBytes(bytes,flush:true);
     final codec=await ui.instantiateImageCodec(bytes);final frame=await codec.getNextFrame();
     final size=Size(frame.image.width.toDouble(),frame.image.height.toDouble());frame.image.dispose();codec.dispose();
     final poses=await detector.processImage(InputImage.fromFilePath(file.path));
     return PoseFrame(bytes,size,poses.isEmpty?null:poses.first,timeMs);
-  }finally{await detector.close();if(await file.exists())await file.delete();}
+  }finally{if(sharedDetector==null)await detector.close();if(await file.exists())await file.delete();}
 }
-const _connections=<List<PoseLandmarkType>>[
+const poseConnections=<List<PoseLandmarkType>>[
  [PoseLandmarkType.leftShoulder,PoseLandmarkType.rightShoulder],
  [PoseLandmarkType.leftShoulder,PoseLandmarkType.leftElbow],[PoseLandmarkType.leftElbow,PoseLandmarkType.leftWrist],
  [PoseLandmarkType.rightShoulder,PoseLandmarkType.rightElbow],[PoseLandmarkType.rightElbow,PoseLandmarkType.rightWrist],
@@ -51,7 +55,7 @@ class PosePainter extends CustomPainter {
     Offset at(PoseLandmark p)=>Offset(p.x/result.size.width*size.width,p.y/result.size.height*size.height);
     final line=Paint()..color=const Color(0xffb9f34d)..strokeWidth=2.5..strokeCap=StrokeCap.round;
     final dot=Paint()..color=const Color(0xff70d9ee);
-    for(final edge in _connections){final a=result.landmark(edge[0]),b=result.landmark(edge[1]);if(a!=null&&b!=null)c.drawLine(at(a),at(b),line);}
+    for(final edge in poseConnections){final a=result.landmark(edge[0]),b=result.landmark(edge[1]);if(a!=null&&b!=null)c.drawLine(at(a),at(b),line);}
     if(result.pose!=null)for(final p in result.pose!.landmarks.values){if(p.likelihood>=confidenceFloor)c.drawCircle(at(p),3,dot);}
   }
   @override bool shouldRepaint(covariant PosePainter old)=>old.result!=result;

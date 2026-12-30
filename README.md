@@ -1,4 +1,4 @@
-# Quad-Y Swing Lab · v0.3.1 Beta
+# Quad-Y Swing Lab · v0.4.0 Beta
 
 Quad-Y golf swing video analysis, **Flutter shared Android/iOS source**. This is an independent original application, not a reproduction of another golf app or its design.
 
@@ -8,6 +8,9 @@ Quad-Y golf swing video analysis, **Flutter shared Android/iOS source**. This is
 - Manual 2D guide lines and 3-point angle measurement, P1–P8 manual markers, backswing/down-swing timing ratio.
 - Two local video players, position sliders and linked jumps. This is not a precisely synchronized motion engine.
 - Single-frame pose estimation using the ML Kit Flutter bridge. The display shows detectable landmarks and 2D projected arm/leg angles and shoulder/hip line tilt. A provisional 0.50 in-frame threshold withholds points below threshold. It does not diagnose swing faults, calculate reliable 3D rotation/X-Factor, or infer ground forces.
+
+- Experimental sequential pose sampling: select a 1.2–8 second interval, face-on/down-the-line and handedness; analyze at requested 80 ms intervals (at most 100 samples), show progress, stop between samples, review the wrist-height chart and pose overlays. Normalized landmarks and candidate timestamps are stored locally; images are extracted on demand and never uploaded.
+- Face-on only: experimental P1/P4/P7 candidates from stable initial address, lead wrist rise/peak/return to near starting height. P7 is **not impact/contact detection**. Candidate review uses the video player; only manually selected candidates are applied, with chronological validation and explicit overwrite confirmation. Other phases remain manual.
 
 No login, server streaming, cloud video upload, advertising or payments are implemented. The ML Kit bridge executes native pose inference on the device; review all SDK data handling and store disclosure requirements before release.
 
@@ -43,10 +46,10 @@ The unsigned iOS `Runner.app` proves compilation only. For actual iPhone install
 ### Current limits
 - Native frame extraction selects a decodable frame near the timestamp; do not interpret a selected FPS step as exact original frame seeking.
 - Pose detection uses a beta ML Kit bridge, which can fail due to occlusion, fast motion, camera framing, device configuration or codec. It is not golf-specific tracking, and no inference accuracy is asserted yet.
-- P1/P4/P7 are manual marks; tempo is computed only when marks are chronological.
+- P1/P4/P7 candidates require manual confirmation; tempo is computed only when applied marks are chronological. The tempo is not an independently validated measurement.
 - Manual guides are saved by video, not tracked separately for every frame.
 - Default native launcher art is a temporary development placeholder; a brand icon, privacy policy, signing setup and app-store metadata remain release work.
-- In-app camera UI, real-time video pose tracking, automatic swing event detection, 3D coaching and club/ball tracking remain future development.
+- In-app camera UI, exact frame tracking, automatic detection of all eight events, 3D coaching and club/ball contact tracking remain future development. The experimental sequence heuristics have synthetic tests only and require real-video and real-device evaluation; requested times are approximate decoder seeks, not validated frame timestamps. Processing time and portrait/landscape alignment need device testing.
 
 Official links: Flutter deployment: https://docs.flutter.dev/deployment; package compatibility: https://pub.dev/packages/google_mlkit_pose_detection/versions/0.14.0.
 
