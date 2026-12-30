@@ -27,7 +27,7 @@ String _value(double? v,SwingMetric metric,{bool signed=false}){
 }
 String _ms(int? t)=>t==null?'—':'${(t/1000).toStringAsFixed(2)}초';
 String _capture(MetricReport r)=>'${r.faceOn?'정면':'측면'} · ${r.rightHanded?'오른손':'왼손'}';
-Widget _panel(Widget child)=>Container(padding:const EdgeInsets.all(14),decoration:BoxDecoration(color:_panelColor,borderRadius:BorderRadius.circular(16),border:Border.all(color:const Color(0xff2e3943))),child:child);
+Widget _panel(Widget child)=>Container(padding:const EdgeInsets.all(14),decoration:BoxDecoration(color:_panelColor,borderRadius:BorderRadius.circular(16),border:Border.all(color:const Color(0xff2e3943))),child:Material(type:MaterialType.transparency,child:child));
 Widget _hint(String s)=>Text(s,style:const TextStyle(color:_muted,fontSize:12,height:1.5));
 Widget _heading(String s)=>Padding(padding:const EdgeInsets.only(top:24,bottom:10),child:Text(s,style:const TextStyle(fontSize:19,fontWeight:FontWeight.w800)));
 
