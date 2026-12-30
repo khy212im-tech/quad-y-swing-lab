@@ -1,0 +1,55 @@
+name: Quad-Y mobile build
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  android:
+    name: Android debug APK and Dart checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - run: flutter --version
+      - run: python3 tools/bootstrap_platforms.py
+      - run: flutter pub get
+      - run: flutter analyze --no-fatal-infos --no-fatal-warnings
+      - run: flutter test
+      - run: flutter build apk --debug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Quad-Y-Swing-Lab-Android-debug
+          path: build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
+  ios:
+    name: iOS unsigned build validation
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - run: flutter --version
+      - run: flutter config --no-enable-swift-package-manager
+      - run: python3 tools/bootstrap_platforms.py
+      - run: flutter pub get
+      - run: flutter build ios --debug --no-codesign
+      - name: Package unsigned build for validation only
+        run: ditto -c -k --sequesterRsrc --keepParent build/ios/iphoneos/Runner.app quady-ios-unsigned.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Quad-Y-Swing-Lab-iOS-unsigned-validation
+          path: quady-ios-unsigned.zip
+          if-no-files-found: error
