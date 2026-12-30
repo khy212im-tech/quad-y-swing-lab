@@ -11,6 +11,11 @@ with tempfile.TemporaryDirectory(prefix='quady_flutter_') as folder:
         if not target.exists(): shutil.copytree(base/name,target)
     if not (ROOT/'.metadata').exists() and (base/'.metadata').exists():
         shutil.copy2(base/'.metadata',ROOT/'.metadata')
+# Apply the versioned native video frame channel to both generated shells.
+activity=ROOT/'android/app/src/main/kotlin/com/quady/swing_lab/MainActivity.kt'
+if not activity.is_file(): raise RuntimeError('Generated Android activity path changed')
+shutil.copy2(ROOT/'tools/native/MainActivity.kt', activity)
+shutil.copy2(ROOT/'tools/native/AppDelegate.swift', ROOT/'ios/Runner/AppDelegate.swift')
 # Android 10 compatibility and application label.
 a=ROOT/'android/app'
 gradle=a/'build.gradle.kts'

@@ -4,7 +4,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:google_mlkit_pose_detection/google_mlkit_pose_detection.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:video_thumbnail/video_thumbnail.dart';
+import 'package:flutter/services.dart';
 import 'swing_math.dart';
 
 const confidenceFloor=0.5;
@@ -20,7 +20,7 @@ class PoseFrame {
   double? tilt(PoseLandmarkType a,PoseLandmarkType b){final p=landmark(a),q=landmark(b);if(p==null||q==null)return null;return lineTilt(p.x,p.y,q.x,q.y);}
 }
 Future<PoseFrame> analyzePose(File video,int timeMs) async {
-  final bytes=await VideoThumbnail.thumbnailData(video:video.path,imageFormat:ImageFormat.JPEG,maxWidth:1280,timeMs:timeMs,quality:92);
+  final bytes=await const MethodChannel('quad_y/swing_frame').invokeMethod<Uint8List>('extractFrame',{'path':video.path,'timeMs':timeMs});
   if(bytes==null||bytes.isEmpty)throw StateError('선택한 프레임을 추출하지 못했습니다.');
   final folder=await getTemporaryDirectory();
   final file=File('${folder.path}/pose_${DateTime.now().microsecondsSinceEpoch}.jpg');
