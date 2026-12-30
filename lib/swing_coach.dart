@@ -159,7 +159,7 @@ class _SwingCoachPageState extends State<SwingCoachPage>{
       else if(existing)_hint('이 영상은 이미 현재 목표의 연습 기록에 포함되어 있습니다.')
       else CheckboxListTile(value:sameSetup,contentPadding:EdgeInsets.zero,onChanged:saving?null:(v)=>setState(()=>sameSetup=v==true),
         title:const Text('기준 영상과 같은 카메라 위치·배율·방향, 비슷한 클럽과 스윙 크기입니다.',style:TextStyle(fontSize:12)),controlAffinity:ListTileControlAffinity.leading),
-      if(confirmed&&m!=null)...[
+      if(confirmed)...[
         const Divider(),
         Row(children:[
           Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[_hint('선택 영상'),Text(focus.format(m.value),style:const TextStyle(color:_cyan,fontSize:22,fontWeight:FontWeight.w800))])),

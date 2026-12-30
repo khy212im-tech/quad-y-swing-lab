@@ -38,7 +38,46 @@ class _ShellState extends State<Shell>{
  Future<void> change()async{try{await store.save();}catch(e){message('분석 기록 저장 실패');}}
  Future<void> remove(SwingRecord r)async{final yes=await showDialog<bool>(context:context,builder:(c)=>AlertDialog(title:const Text('영상 삭제'),content:const Text('앱 내부의 영상 사본과 분석 기록을 삭제합니다. 원본 갤러리에는 영향을 주지 않습니다.'),actions:[TextButton(onPressed:()=>Navigator.pop(c,false),child:const Text('취소')),TextButton(onPressed:()=>Navigator.pop(c,true),child:const Text('삭제'))]));if(yes!=true)return;try{await store.remove(r);if(mounted)setState((){if(selected?.id==r.id)selected=null;});message('삭제 완료');}catch(e){message('영상 삭제 실패: $e');}}
  Widget recordTile(SwingRecord r,{bool deletable=false})=>ListTile(contentPadding:const EdgeInsets.symmetric(horizontal:10),leading:Container(width:44,height:44,decoration:BoxDecoration(color:const Color(0xff273038),borderRadius:BorderRadius.circular(11)),child:const Icon(Icons.play_arrow,color:accent)),title:Text(r.name,maxLines:1,overflow:TextOverflow.ellipsis),subtitle:Text('${DateTime.fromMillisecondsSinceEpoch(r.createdMs).toLocal().toString().substring(0,10)} · ${timeText(r.durationMs)}',style:const TextStyle(fontSize:11,color:muted)),onTap:()=>open(r),trailing:deletable?IconButton(onPressed:()=>remove(r),icon:const Icon(Icons.delete_outline),color:Colors.redAccent):const Icon(Icons.chevron_right));
- Widget home()=>ListView(padding:const EdgeInsets.all(18),children:[box(Column(crossAxisAlignment:CrossAxisAlignment.start,children:[const Text('MY SWING LAB',style:TextStyle(color:accent,fontSize:11,letterSpacing:1.8,fontWeight:FontWeight.w800)),const SizedBox(height:9),const Text('내 스윙을\n기록하고 분석하세요.',style:TextStyle(fontSize:27,fontWeight:FontWeight.w900,height:1.25)),hint('영상을 기록하고 슬로모션, AI 관절 분석, 비교로 변화를 확인하세요.'),const SizedBox(height:14),Row(children:[Expanded(child:button('스윙 촬영',()=>pick(ImageSource.camera),primary:true,icon:Icons.videocam)),const SizedBox(width:8),Expanded(child:button('영상 가져오기',()=>pick(ImageSource.gallery),icon:Icons.video_library))])]),color:const Color(0xff1b2f2b)),section('내 연습 코치'),box(Column(crossAxisAlignment:CrossAxisAlignment.start,children:[const Text('Quad-Y 코치',style:TextStyle(fontSize:18,fontWeight:FontWeight.w800)),hint('AI 측정값으로 개인 목표를 만들고, 3D 레슨과 연습 기록을 확인하세요.'),const SizedBox(height:10),SizedBox(width:double.infinity,child:button('코치 열기',()=>Navigator.of(context).push<void>(MaterialPageRoute(builder:(_)=>SwingCoachPage(store:store))),primary:true,icon:Icons.sports_golf)))]),section('분석 도구'),GridView.count(shrinkWrap:true,physics:const NeverScrollableScrollPhysics(),crossAxisCount:2,childAspectRatio:1.22,crossAxisSpacing:9,mainAxisSpacing:9,children:[tool(Icons.slow_motion_video,'프레임 분석','슬로모션 · 구간 마킹',1),tool(Icons.accessibility_new,'AI 자세 분석','연속 관절 추적 · 구간 후보',1),tool(Icons.compare,'스윙 비교','두 영상 동시 재생',2),tool(Icons.folder_outlined,'스윙 기록','기기 내 영상 관리',3)]),section('최근 스윙'),if(store.records.isEmpty)empty('첫 스윙을 기록하세요','촬영 또는 기존 영상을 가져오세요.')else for(final r in store.records.take(3))Padding(padding:const EdgeInsets.only(bottom:8),child:box(recordTile(r),padding:EdgeInsets.zero)),hint('AI 분석은 2D 관절 추정이며 스윙 오류의 자동 진단이나 실제 3D 회전각 측정은 포함되지 않습니다.')]);
+ Widget home()=>ListView(
+   padding:const EdgeInsets.all(18),
+   children:[
+     box(Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+       const Text('MY SWING LAB',style:TextStyle(color:accent,fontSize:11,letterSpacing:1.8,fontWeight:FontWeight.w800)),
+       const SizedBox(height:9),
+       const Text('내 스윙을\n기록하고 분석하세요.',style:TextStyle(fontSize:27,fontWeight:FontWeight.w900,height:1.25)),
+       hint('영상을 기록하고 슬로모션, AI 관절 분석, 비교로 변화를 확인하세요.'),
+       const SizedBox(height:14),
+       Row(children:[
+         Expanded(child:button('스윙 촬영',()=>pick(ImageSource.camera),primary:true,icon:Icons.videocam)),
+         const SizedBox(width:8),
+         Expanded(child:button('영상 가져오기',()=>pick(ImageSource.gallery),icon:Icons.video_library)),
+       ]),
+     ]),color:const Color(0xff1b2f2b)),
+     section('내 연습 코치'),
+     box(Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+       const Text('Quad-Y 코치',style:TextStyle(fontSize:18,fontWeight:FontWeight.w800)),
+       hint('AI 측정값으로 개인 목표를 만들고, 3D 레슨과 연습 기록을 확인하세요.'),
+       const SizedBox(height:10),
+       SizedBox(width:double.infinity,child:button('코치 열기',openCoach,primary:true,icon:Icons.sports_golf)),
+     ])),
+     section('분석 도구'),
+     GridView.count(shrinkWrap:true,physics:const NeverScrollableScrollPhysics(),crossAxisCount:2,childAspectRatio:1.22,crossAxisSpacing:9,mainAxisSpacing:9,children:[
+       tool(Icons.slow_motion_video,'프레임 분석','슬로모션 · 구간 마킹',1),
+       tool(Icons.accessibility_new,'AI 자세 분석','연속 관절 추적 · 구간 후보',1),
+       tool(Icons.compare,'스윙 비교','두 영상 동시 재생',2),
+       tool(Icons.folder_outlined,'스윙 기록','기기 내 영상 관리',3),
+     ]),
+     section('최근 스윙'),
+     if(store.records.isEmpty)empty('첫 스윙을 기록하세요','촬영 또는 기존 영상을 가져오세요.')
+     else for(final r in store.records.take(3))Padding(padding:const EdgeInsets.only(bottom:8),child:box(recordTile(r),padding:EdgeInsets.zero)),
+     hint('AI 분석은 2D 관절 추정이며 스윙 오류의 자동 진단이나 실제 3D 회전각 측정은 포함되지 않습니다.'),
+   ],
+ );
+ Future<void> openCoach()async{
+   if(!ready||busy)return;
+   await Navigator.of(context).push<void>(MaterialPageRoute(builder:(_)=>SwingCoachPage(store:store)));
+ }
+
  Widget tool(IconData i,String name,String desc,int dest)=>InkWell(borderRadius:BorderRadius.circular(18),onTap:()=>setState(()=>tab=dest),child:box(Column(crossAxisAlignment:CrossAxisAlignment.start,mainAxisAlignment:MainAxisAlignment.center,children:[Icon(i,color:accent,size:29),const SizedBox(height:8),Text(name,style:const TextStyle(fontSize:15,fontWeight:FontWeight.w800)),Text(desc,maxLines:2,style:const TextStyle(color:muted,fontSize:11))])));
  Widget library()=>ListView(padding:const EdgeInsets.all(18),children:[Row(children:[const Expanded(child:Text('스윙 기록',style:TextStyle(fontWeight:FontWeight.w800,fontSize:24))),button('+ 영상',()=>pick(ImageSource.gallery),primary:true)]),const SizedBox(height:12),if(store.records.isEmpty)empty('저장된 영상이 없어요','새 영상을 추가해 주세요.')else for(final r in store.records)Padding(padding:const EdgeInsets.only(bottom:8),child:box(recordTile(r,deletable:true),padding:EdgeInsets.zero)),hint('앱 내부 저장소의 영상 사본입니다. 앱을 삭제하면 기록도 삭제됩니다.')]);
  @override Widget build(BuildContext context){final Widget body;if(error!=null){body=Center(child:Padding(padding:const EdgeInsets.all(20),child:Text(error!)));}else if(!ready){body=const Center(child:CircularProgressIndicator());}else if(tab==0){body=home();}else if(tab==1){body=selected==null?ListView(padding:const EdgeInsets.all(18),children:[const Text('스윙 분석',style:TextStyle(fontWeight:FontWeight.w800,fontSize:24)),const SizedBox(height:12),empty('분석할 영상 없음','아래에서 영상 선택 또는 가져오기를 이용하세요.'),const SizedBox(height:12),button('영상 가져오기',()=>pick(ImageSource.gallery),primary:true),for(final r in store.records)recordTile(r)]):AnalysisPage(key:ValueKey(selected!.id),record:selected!,video:store.file(selected!),changed:change,store:store);}else if(tab==2){body=ComparePage(store:store);}else{body=library();}
