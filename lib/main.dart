@@ -12,6 +12,7 @@ import 'swing_sequence.dart';
 import 'swing_report.dart';
 import 'swing_coach.dart';
 import 'swing_trace.dart';
+import 'swing_capture.dart';
 
 const bg=Color(0xff0e1216),panel=Color(0xff171e24),outline=Color(0xff2e3943),muted=Color(0xffa7b3bb),accent=Color(0xffb9f34d),ink=Color(0xff152007),cyan=Color(0xff70d9ee);
 const phases=['어드레스','테이크어웨이','백스윙 중간','탑','전환','다운스윙','임팩트','팔로스루'];
@@ -53,6 +54,8 @@ class _ShellState extends State<Shell>{
          const SizedBox(width:8),
          Expanded(child:button('영상 가져오기',()=>pick(ImageSource.gallery),icon:Icons.video_library)),
        ]),
+       const SizedBox(height:8),
+       SizedBox(width:double.infinity,child:button('자동 스윙 촬영 (실험)',openCapture,primary:true,icon:Icons.motion_photos_auto)),
      ]),color:const Color(0xff1b2f2b)),
      section('내 연습 코치'),
      box(Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
@@ -76,6 +79,11 @@ class _ShellState extends State<Shell>{
      hint('AI 분석은 2D 관절 추정이며 스윙 오류의 자동 진단이나 실제 3D 회전각 측정은 포함되지 않습니다.'),
    ],
  );
+ Future<void> openCapture()async{
+   if(!ready||busy)return;
+   final record=await Navigator.of(context).push<SwingRecord>(MaterialPageRoute(builder:(_)=>SwingCapturePage(store:store)));
+   if(mounted&&record!=null){open(record);message('스윙 영상 저장 완료');}
+ }
  Future<void> openCoach()async{
    if(!ready||busy)return;
    await Navigator.of(context).push<void>(MaterialPageRoute(builder:(_)=>SwingCoachPage(store:store)));
@@ -84,7 +92,7 @@ class _ShellState extends State<Shell>{
  Widget tool(IconData i,String name,String desc,int dest)=>InkWell(borderRadius:BorderRadius.circular(18),onTap:()=>setState(()=>tab=dest),child:box(Column(crossAxisAlignment:CrossAxisAlignment.start,mainAxisAlignment:MainAxisAlignment.center,children:[Icon(i,color:accent,size:29),const SizedBox(height:8),Text(name,style:const TextStyle(fontSize:15,fontWeight:FontWeight.w800)),Text(desc,maxLines:2,style:const TextStyle(color:muted,fontSize:11))])));
  Widget library()=>ListView(padding:const EdgeInsets.all(18),children:[Row(children:[const Expanded(child:Text('스윙 기록',style:TextStyle(fontWeight:FontWeight.w800,fontSize:24))),button('+ 영상',()=>pick(ImageSource.gallery),primary:true)]),const SizedBox(height:12),if(store.records.isEmpty)empty('저장된 영상이 없어요','새 영상을 추가해 주세요.')else for(final r in store.records)Padding(padding:const EdgeInsets.only(bottom:8),child:box(recordTile(r,deletable:true),padding:EdgeInsets.zero)),hint('앱 내부 저장소의 영상 사본입니다. 앱을 삭제하면 기록도 삭제됩니다.')]);
  @override Widget build(BuildContext context){final Widget body;if(error!=null){body=Center(child:Padding(padding:const EdgeInsets.all(20),child:Text(error!)));}else if(!ready){body=const Center(child:CircularProgressIndicator());}else if(tab==0){body=home();}else if(tab==1){body=selected==null?ListView(padding:const EdgeInsets.all(18),children:[const Text('스윙 분석',style:TextStyle(fontWeight:FontWeight.w800,fontSize:24)),const SizedBox(height:12),empty('분석할 영상 없음','아래에서 영상 선택 또는 가져오기를 이용하세요.'),const SizedBox(height:12),button('영상 가져오기',()=>pick(ImageSource.gallery),primary:true),for(final r in store.records)recordTile(r)]):AnalysisPage(key:ValueKey(selected!.id),record:selected!,video:store.file(selected!),changed:change,store:store);}else if(tab==2){body=ComparePage(store:store);}else{body=library();}
- return Scaffold(appBar:AppBar(backgroundColor:bg,title:Row(children:[Container(width:36,height:36,decoration:BoxDecoration(color:accent,borderRadius:BorderRadius.circular(10)),alignment:Alignment.center,child:const Text('QY',style:TextStyle(color:ink,fontWeight:FontWeight.w900))),const SizedBox(width:9),const Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text('Quad-Y',style:TextStyle(fontSize:17,fontWeight:FontWeight.w900)),Text('SWING LAB',style:TextStyle(fontSize:10,color:muted,letterSpacing:1.5))])]),actions:const [Padding(padding:EdgeInsets.only(right:16),child:Text('0.7 BETA',style:TextStyle(color:accent,fontSize:11,fontWeight:FontWeight.w800)))]),body:Stack(children:[SafeArea(top:false,child:body),if(busy)const ColoredBox(color:Color(0xb0000000),child:Center(child:Column(mainAxisSize:MainAxisSize.min,children:[CircularProgressIndicator(),SizedBox(height:14),Text('영상 저장 중…')])))]),bottomNavigationBar:NavigationBar(backgroundColor:panel,selectedIndex:tab,onDestinationSelected:busy?null:(i)=>setState(()=>tab=i),destinations:const [NavigationDestination(icon:Icon(Icons.home_outlined),label:'홈'),NavigationDestination(icon:Icon(Icons.analytics_outlined),label:'분석'),NavigationDestination(icon:Icon(Icons.compare),label:'비교'),NavigationDestination(icon:Icon(Icons.folder_outlined),label:'기록')]));}
+ return Scaffold(appBar:AppBar(backgroundColor:bg,title:Row(children:[Container(width:36,height:36,decoration:BoxDecoration(color:accent,borderRadius:BorderRadius.circular(10)),alignment:Alignment.center,child:const Text('QY',style:TextStyle(color:ink,fontWeight:FontWeight.w900))),const SizedBox(width:9),const Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text('Quad-Y',style:TextStyle(fontSize:17,fontWeight:FontWeight.w900)),Text('SWING LAB',style:TextStyle(fontSize:10,color:muted,letterSpacing:1.5))])]),actions:const [Padding(padding:EdgeInsets.only(right:16),child:Text('0.8 BETA',style:TextStyle(color:accent,fontSize:11,fontWeight:FontWeight.w800)))]),body:Stack(children:[SafeArea(top:false,child:body),if(busy)const ColoredBox(color:Color(0xb0000000),child:Center(child:Column(mainAxisSize:MainAxisSize.min,children:[CircularProgressIndicator(),SizedBox(height:14),Text('영상 저장 중…')])))]),bottomNavigationBar:NavigationBar(backgroundColor:panel,selectedIndex:tab,onDestinationSelected:busy?null:(i)=>setState(()=>tab=i),destinations:const [NavigationDestination(icon:Icon(Icons.home_outlined),label:'홈'),NavigationDestination(icon:Icon(Icons.analytics_outlined),label:'분석'),NavigationDestination(icon:Icon(Icons.compare),label:'비교'),NavigationDestination(icon:Icon(Icons.folder_outlined),label:'기록')]));}
 }
 
 class VideoSurface extends StatelessWidget{
